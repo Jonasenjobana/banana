@@ -7,6 +7,8 @@ import { AuthService } from './auth.service';
 import { GithubStrategy } from './strategies/github.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { GithubAuthGuard } from './guards/github-auth.guard';
+import { GithubLoginGuard } from './guards/github-login.guard';
 
 @Module({
   imports: [
@@ -22,7 +24,14 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, GithubStrategy, JwtStrategy, JwtAuthGuard],
+  providers: [
+    AuthService,
+    GithubStrategy,
+    JwtStrategy,
+    JwtAuthGuard,
+    GithubAuthGuard,
+    GithubLoginGuard,
+  ],
   exports: [JwtAuthGuard],
 })
 export class AuthModule {}

@@ -1,20 +1,26 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { authApi } from '../api'
 import { ElMessage } from 'element-plus'
 
 const route = useRoute()
+const hasError = ref(false)
 
 onMounted(() => {
   const error = route.query.error as string
   if (error) {
+    hasError.value = true
     ElMessage.error(decodeURIComponent(error))
   }
 })
 
 function login() {
   window.location.href = authApi.loginUrl()
+}
+
+function switchAccount() {
+  window.location.href = authApi.loginUrl('select_account')
 }
 </script>
 
@@ -34,6 +40,10 @@ function login() {
         </svg>
         GitHub 登录
       </button>
+      <p v-if="hasError" class="switch-hint">
+        不是你的账号？
+        <a class="switch-link" @click="switchAccount">使用其他 GitHub 账号登录</a>
+      </p>
     </div>
   </div>
 </template>
@@ -94,6 +104,23 @@ function login() {
 .github-btn:hover {
   background: #1b1f24;
   transform: translateY(-1px);
+}
+
+.switch-hint {
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.switch-link {
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  transition: opacity 0.2s;
+}
+
+.switch-link:hover {
+  opacity: 0.8;
 }
 
 @keyframes fadeUp {

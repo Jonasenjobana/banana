@@ -51,8 +51,28 @@ export const tagsApi = {
   },
 }
 
+export const uploadApi = {
+  async image(file: File): Promise<{ url: string }> {
+    const formData = new FormData()
+    formData.append('file', file)
+    const res = await fetch(`${BASE_URL}/upload/image`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    })
+    const json: ApiResponse<{ url: string }> = await res.json()
+    if (json.code !== 200) {
+      throw new Error(json.message)
+    }
+    return json.data
+  },
+}
+
 export const authApi = {
-  loginUrl() {
+  loginUrl(prompt?: string) {
+    if (prompt) {
+      return `${BASE_URL}/auth/github?prompt=${prompt}`
+    }
     return `${BASE_URL}/auth/github`
   },
   getProfile() {

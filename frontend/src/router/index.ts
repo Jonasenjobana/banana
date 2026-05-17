@@ -20,6 +20,11 @@ const router = createRouter({
       component: () => import('../views/Login.vue'),
     },
     {
+      path: '/401',
+      name: '401',
+      component: () => import('../views/Page401.vue'),
+    },
+    {
       path: '/auth/callback',
       name: 'auth-callback',
       component: () => import('../views/AuthCallback.vue'),

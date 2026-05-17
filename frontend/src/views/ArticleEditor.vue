@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useEditor, EditorContent } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
-import { articlesApi, tagsApi } from '../api'
+import { articlesApi, tagsApi, uploadApi } from '../api'
 import type { Tag } from '../types'
 
 const route = useRoute()
@@ -19,6 +19,7 @@ const isDraft = ref(false)
 const availableTags = ref<Tag[]>([])
 const saving = ref(false)
 const loading = ref(!!route.params.id)
+const uploading = ref(false)
 
 const editor = useEditor({
   content: '',
@@ -97,10 +98,25 @@ async function save() {
 }
 
 function addImage() {
-  const url = window.prompt('输入图片链接')
-  if (url) {
-    editor.value?.chain().focus().setImage({ src: url }).run()
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = 'image/*'
+  input.onchange = async () => {
+    const file = input.files?.[0]
+    if (!file) return
+
+    uploading.value = true
+    try {
+      const result = await uploadApi.image(file)
+      editor.value?.chain().focus().setImage({ src: result.url }).run()
+      ElMessage.success('图片已上传')
+    } catch {
+      ElMessage.error('图片上传失败，请确认已登录')
+    } finally {
+      uploading.value = false
+    }
   }
+  input.click()
 }
 
 function discard() {
@@ -222,8 +238,9 @@ import { ElMessage } from 'element-plus'
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           </button>
           <span class="format-sep"></span>
-          <button class="format-btn" title="插入图片" @click="addImage">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <button class="format-btn" :class="{ loading: uploading }" title="插入图片" :disabled="uploading" @click="addImage">
+            <svg v-if="!uploading" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span v-else class="spin-icon">⟳</span>
           </button>
           <span class="format-sep"></span>
           <button
@@ -384,6 +401,20 @@ import { ElMessage } from 'element-plus'
 .format-btn:hover {
   background: var(--border-color);
   color: var(--text-primary);
+}
+
+.format-btn.loading {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.spin-icon {
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .format-btn.active {

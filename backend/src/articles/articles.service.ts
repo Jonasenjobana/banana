@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
 import { Article } from './article.entity';
 import { Tag } from '../tags/tag.entity';
 import { CreateArticleDto } from './dto/create-article.dto';
@@ -16,7 +16,7 @@ export class ArticlesService {
   ) {}
 
   async findAll(page = 1, limit = 10, draft?: boolean) {
-    const where: any = {};
+    const where: FindOptionsWhere<Article> = {};
     if (draft !== undefined) where.isDraft = draft;
 
     const [items, total] = await this.articlesRepository.findAndCount({

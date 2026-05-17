@@ -15,7 +15,10 @@ export class TagsService {
   }
 
   findOne(id: number) {
-    return this.tagsRepository.findOne({ where: { id }, relations: ['articles'] });
+    return this.tagsRepository.findOne({
+      where: { id },
+      relations: ['articles'],
+    });
   }
 
   async remove(id: number) {

@@ -9,7 +9,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(configService: ConfigService) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        (req: Request) => req?.cookies?.blog_token || null,
+        (req: Request) =>
+          (req.cookies as Record<string, string> | undefined)?.blog_token ??
+          null,
         ExtractJwt.fromAuthHeaderAsBearerToken(),
       ]),
       ignoreExpiration: false,
@@ -17,7 +19,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: { id: string; username: string; avatar: string }) {
-    return { id: payload.id, username: payload.username, avatar: payload.avatar };
+  validate(payload: { id: string; username: string; avatar: string }) {
+    return {
+      id: payload.id,
+      username: payload.username,
+      avatar: payload.avatar,
+    };
   }
 }
